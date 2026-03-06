@@ -1,88 +1,50 @@
 # 🔐 Auto Device Unlock System
 
+**Device-based Feature Unlock System with Automatic Account Creation**
+
 ระบบปลดล็อคฟีเจอร์แบบอัตโนมัติด้วย Device-based Authentication - ไม่ต้องใช้ username/password
+
+[![GitHub](https://img.shields.io/github/license/sirisakboy/auto-device-unlock-system)](LICENSE)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D18-green)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue)](https://www.typescriptlang.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-5.12-blue)](https://www.prisma.io/)
+
+---
 
 ## ✨ คุณสมบัติหลัก
 
-- **🔑 ไม่มีการลงทะเบียน** - ทุกอุปกรณ์ถูกระบุด้วย `deviceId` อัตโนมัติ
-- **💰 ระบบกระเป๋าเงิน** - จัดการยอดเงิน เติมเงิน ซื้อฟีเจอร์
-- **🎫 JWT Stateless Auth** - ยืนยันตัวตนด้วย token สั้นๆ ไม่มี session state
-- **🔒 Lock-free Database** - ใช้ database transaction เพื่อความถูกต้องของข้อมูล
-- **⏱️ ฟีเจอร์มีอายุ** - รองรับฟีเจอร์แบบชั่วคราวและถาวร
-- **📊 ติดตามการใช้งาน** - ประวัติการทำรายการทั้งหมด
+- 🔑 **ไม่มีการลงทะเบียน** - ทุกอุปกรณ์ถูกระบุด้วย `deviceId` อัตโนมัติ
+- 💰 **ระบบกระเป๋าเงิน** - จัดการยอดเงิน เติมเงิน ซื้อฟีเจอร์
+- 🎫 **JWT Stateless Auth** - ยืนยันตัวตนด้วย token สั้นๆ ไม่มี session state
+- 🔒 **Lock-free Database** - ใช้ database transaction เพื่อความถูกต้องของข้อมูล
+- ⏱️ **ฟีเจอร์มีอายุ** - รองรับฟีเจอร์แบบชั่วคราวและถาวร
+- 📊 **ติดตามการใช้งาน** - ประวัติการทำรายการทั้งหมด
 
 ---
 
-## 📦 โครงสร้างโปรเจค
-
-```
-auto-device-unlock-system/
-├── prisma/
-│   └── schema.prisma          # Database schema
-├── src/
-│   ├── controllers/
-│   │   ├── deviceController.ts    # Device operations
-│   │   ├── featureController.ts   # Feature unlock operations
-│   │   └── walletController.ts    # Balance operations
-│   ├── middleware/
-│   │   └── auth.ts            # JWT authentication
-│   ├── routes/
-│   │   ├── device.ts          # Device endpoints
-│   │   ├── features.ts        # Feature endpoints
-│   │   └── wallet.ts          # Wallet endpoints
-│   ├── utils/
-│   │   ├── database.ts        # Prisma client
-│   │   ├── jwt.ts             # JWT utilities
-│   │   └── fingerprint.ts     # Device fingerprinting
-│   └── index.ts               # Main entry point
-├── .env                       # Environment variables
-├── package.json
-├── tsconfig.json
-└── README.md
-```
-
----
-
-## 🚀 การติดตั้ง
+## 🚀 Quick Start
 
 ### 1. ติดตั้ง Dependencies
 
 ```bash
-cd auto-device-unlock-system
 npm install
 ```
 
-### 2. ตั้งค่า Environment
-
-แก้ไขไฟล์ `.env`:
+### 2. ตั้งค่า Database
 
 ```bash
-# เปลี่ยน JWT_SECRET เป็นค่าที่ปลอดภัย
-JWT_SECRET=your-super-secret-jwt-key-change-in-production-min-32-chars
-
-# ตั้งค่า database (SQLite หรือ PostgreSQL)
-DATABASE_URL=file:./dev.db
-```
-
-### 3. สร้าง Database
-
-```bash
-# Generate Prisma Client
 npm run prisma:generate
-
-# Run migration (สร้าง database)
 npm run prisma:migrate
+npm run seed
 ```
 
-### 4. รันเซิร์ฟเวอร์
+### 3. รันเซิร์ฟเวอร์
 
-**Development:**
 ```bash
+# Development
 npm run dev
-```
 
-**Production:**
-```bash
+# Production
 npm run build
 npm run start
 ```
@@ -91,127 +53,53 @@ npm run start
 
 ## 📖 API Documentation
 
-### 🔑 Authentication Endpoints
+### Authentication Endpoints
 
-#### Register Device
-```http
+```bash
+# Register Device
 POST /api/device/register
-Content-Type: application/json
 
-{
-  "deviceId": "custom-device-id",  // optional
-  "fingerprint": "device-fingerprint"  // optional
-}
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "isNewDevice": true,
-  "data": {
-    "device": {
-      "id": 1,
-      "deviceId": "dev_abc123",
-      "balance": 100
-    },
-    "tokens": {
-      "accessToken": "eyJhbGc...",
-      "refreshToken": "uuid-here",
-      "expiresIn": "30d"
-    }
-  }
-}
-```
-
-#### Get Device Info
-```http
+# Get Device Info (requires auth)
 GET /api/device/me
 Authorization: Bearer <accessToken>
-```
 
-#### Refresh Token
-```http
+# Refresh Token
 POST /api/device/refresh
-Content-Type: application/json
 
-{
-  "refreshToken": "uuid-here"
-}
+# Logout
+POST /api/device/logout
 ```
 
----
+### Feature Endpoints
 
-### 🎫 Feature Endpoints
-
-#### Get All Features
-```http
+```bash
+# Get All Features
 GET /api/features
-```
 
-#### Get My Unlocked Features
-```http
+# Get My Unlocked Features
 GET /api/features/my
-Authorization: Bearer <accessToken>
-```
 
-#### Unlock Feature
-```http
+# Unlock Feature
 POST /api/features/:id/unlock
-Authorization: Bearer <accessToken>
+
+# Lock Feature
+POST /api/features/:id/lock
 ```
 
-**Response:**
-```json
-{
-  "success": true,
-  "message": "Feature unlocked successfully",
-  "data": {
-    "feature": {
-      "id": 1,
-      "name": "premium_theme",
-      "displayName": "Premium Theme"
-    },
-    "balance": {
-      "before": 100,
-      "after": 50,
-      "spent": 50
-    },
-    "unlock": {
-      "unlockedAt": "2024-03-07T10:00:00Z",
-      "expiresAt": null,
-      "isPermanent": true
-    }
-  }
-}
-```
+### Wallet Endpoints
 
----
-
-### 💰 Wallet Endpoints
-
-#### Get Balance
-```http
+```bash
+# Get Balance
 GET /api/wallet
-Authorization: Bearer <accessToken>
-```
 
-#### Top Up
-```http
+# Top Up
 POST /api/wallet/topup
-Authorization: Bearer <accessToken>
-Content-Type: application/json
 
-{
-  "amount": 500,
-  "reference": "payment_123456"
-}
-```
+# Deduct
+POST /api/wallet/deduct
 
-#### Get Transactions
-```http
-GET /api/wallet/transactions?limit=20&offset=0&type=CREDIT
-Authorization: Bearer <accessToken>
+# Get Transactions
+GET /api/wallet/transactions
 ```
 
 ---
@@ -221,8 +109,7 @@ Authorization: Bearer <accessToken>
 ### Device
 - `deviceId` - รหัสอุปกรณ์ที่ไม่ซ้ำกัน
 - `balance` - ยอดเงินปัจจุบัน
-- `totalSpent` - ยอดรวมที่ใช้ไป
-- `totalEarned` - ยอดรวมที่เติมเข้ามา
+- `totalSpent/totalEarned` - ยอดรวมที่ใช้ไป/เติมเข้ามา
 
 ### Feature
 - `name` - รหัสฟีเจอร์
@@ -236,139 +123,104 @@ Authorization: Bearer <accessToken>
 
 ### Transaction
 - `type` - `CREDIT`, `DEBIT`, `REFUND`, `ADJUSTMENT`
-- `balanceBefore` / `balanceAfter` - ยอดก่อน/หลัง
+- `balanceBefore/balanceAfter` - ยอดก่อน/หลัง
 
 ---
 
-## 🔧 การใช้งาน
+## 📦 โครงสร้างโปรเจค
 
-### 1. สร้างฟีเจอร์เริ่มต้น
-
-```typescript
-// ใช้ Prisma Studio
-npx prisma studio
-
-// หรือใช้ Prisma Client
-import prisma from './utils/database.js';
-
-await prisma.feature.create({
-  data: {
-    name: 'premium_theme',
-    displayName: 'Premium Theme',
-    description: 'Unlock premium themes',
-    price: 50,
-    category: 'theme',
-  }
-});
-
-await prisma.feature.create({
-  data: {
-    name: 'dark_mode',
-    displayName: 'Dark Mode',
-    description: 'Enable dark mode',
-    price: 0,  // Free feature
-    category: 'display',
-  }
-});
-
-await prisma.feature.create({
-  data: {
-    name: 'vip_7days',
-    displayName: 'VIP (7 Days)',
-    description: 'VIP access for 7 days',
-    price: 100,
-    duration: 7,  // 7 days
-    category: 'subscription',
-  }
-});
+```
+auto-device-unlock-system/
+├── prisma/
+│   ├── schema.prisma          # Database schema
+│   └── seed.js                # Seed data
+├── src/
+│   ├── controllers/           # Business logic
+│   ├── middleware/            # Auth middleware
+│   ├── routes/                # API endpoints
+│   └── utils/                 # Helper functions
+├── .env                       # Environment config
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
-### 2. ตัวอย่างการใช้งาน (Client-side)
+---
+
+## 🧪 ทดสอบ API
+
+```bash
+# รัน test script
+./test-api.sh
+
+# หรือทดสอบด้วย curl
+curl http://localhost:4000/
+curl -X POST http://localhost:4000/api/device/register
+curl http://localhost:4000/api/features
+```
+
+---
+
+## 🔧 Commands
+
+```bash
+# Development
+npm run dev              # Run development server
+
+# Production
+npm run build            # Build TypeScript
+npm run start            # Run production server
+
+# Database
+npm run prisma:generate  # Generate Prisma Client
+npm run prisma:migrate   # Run migrations
+npm run prisma:studio    # Open Prisma Studio GUI
+npm run seed             # Seed database
+
+# Testing
+./test-api.sh            # Run API tests
+```
+
+---
+
+## 🎯 ตัวอย่างการใช้งาน
+
+### Client-side JavaScript
 
 ```javascript
-// 1. Register device
-const registerResponse = await fetch('/api/device/register', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' }
-});
-const { data: { tokens } } = await registerResponse.json();
+const API_BASE = 'http://localhost:4000';
 
-// 2. Save token
-localStorage.setItem('accessToken', tokens.accessToken);
+// Register device
+async function register() {
+  const res = await fetch(`${API_BASE}/api/device/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' }
+  });
+  const { data } = await res.json();
+  localStorage.setItem('accessToken', data.tokens.accessToken);
+  return data;
+}
 
-// 3. Get features
-const featuresResponse = await fetch('/api/features', {
-  headers: { 'Authorization': `Bearer ${tokens.accessToken}` }
-});
-const features = await featuresResponse.json();
-
-// 4. Unlock feature
-const unlockResponse = await fetch('/api/features/1/unlock', {
-  method: 'POST',
-  headers: { 'Authorization': `Bearer ${tokens.accessToken}` }
-});
-const result = await unlockResponse.json();
+// Unlock feature
+async function unlockFeature(featureId) {
+  const token = localStorage.getItem('accessToken');
+  const res = await fetch(`${API_BASE}/api/features/${featureId}/unlock`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  return await res.json();
+}
 ```
 
 ---
 
 ## 🔒 Security Best Practices
 
-1. **JWT Secret** - ใช้ค่าที่ซับซ้อนและเก็บไว้ใน environment variable
+1. **JWT_SECRET** - ใช้ค่าที่ซับซ้อนและเก็บไว้ใน environment variable
 2. **HTTPS** - ใช้ HTTPS ใน production
 3. **Rate Limiting** - จำกัดจำนวน request
 4. **Input Validation** - ตรวจสอบ input ทั้งหมด
 5. **Database Transactions** - ใช้ transaction สำหรับ operations ที่สำคัญ
-
----
-
-## 🔄 Migration to PostgreSQL
-
-เปลี่ยนใน `.env`:
-
-```bash
-DATABASE_URL=postgresql://user:password@localhost:5432/device_unlock?schema=public
-```
-
-จากนั้น run migration:
-
-```bash
-npm run prisma:migrate
-```
-
----
-
-## 📝 ตัวอย่าง Use Cases
-
-### 1. แอปอ่านนิยาย
-- Free: อ่าน 5 บทแรก
-- Premium: อ่านทั้งหมด (50 บาท/เดือน)
-
-### 2. แอปแต่งรูป
-- Free: ฟิลเตอร์พื้นฐาน
-- Premium: ฟิลเตอร์พิเศษ (100 บาท/ถาวร)
-
-### 3. เกมมือถือ
-- Free: เล่นปกติ
-- VIP: ไอเทมพิเศษ (200 บาท/เดือน)
-
----
-
-## 🛠️ Commands
-
-```bash
-# Development
-npm run dev              # รัน development server
-
-# Production
-npm run build            # Build TypeScript
-npm run start            # รัน production server
-
-# Database
-npm run prisma:generate  # Generate Prisma Client
-npm run prisma:migrate   # Run migrations
-npm run prisma:studio    # Open Prisma Studio GUI
-```
 
 ---
 
@@ -377,8 +229,7 @@ npm run prisma:studio    # Open Prisma Studio GUI
 - **Express** - Web framework
 - **Prisma** - ORM
 - **JWT** - Token authentication
-- **bcrypt** - Password hashing (สำหรับ future features)
-- **uuid** - Generate unique IDs
+- **UUID** - Generate unique IDs
 
 ---
 
