@@ -9,7 +9,6 @@ coverage/
 
 # Production
 dist/
-build/
 
 # Environment
 .env.local
@@ -19,7 +18,7 @@ build/
 # Database
 *.db
 *.db-journal
-prisma/*.db
+prisma/migrations/
 
 # IDE
 .vscode/
