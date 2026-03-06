@@ -1,0 +1,124 @@
+// ===========================================
+// Auto Device Unlock System - Prisma Schema
+// ===========================================
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ===========================================
+// Device Model - Represents a unique device
+// ===========================================
+model Device {
+  id              Int              @id @default(autoincrement())
+  deviceId        String           @unique
+  fingerprint     String?          // Device fingerprint for additional security
+  balance         Float            @default(0)
+  totalSpent      Float            @default(0)
+  totalEarned     Float            @default(0)
+  isActive        Boolean          @default(true)
+  lastActiveAt    DateTime         @default(now())
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  
+  // Relations
+  features        DeviceFeature[]
+  transactions    Transaction[]
+  sessions        DeviceSession[]
+  
+  @@index([deviceId])
+  @@index([isActive])
+}
+
+// ===========================================
+// Feature Model - Unlockable features
+// ===========================================
+model Feature {
+  id              Int              @id @default(autoincrement())
+  name            String           @unique
+  displayName     String
+  description     String?
+  price           Float            @default(0)
+  duration        Int?             // Duration in days (null = permanent)
+  category        String           @default("default")
+  isActive        Boolean          @default(true)
+  metadata        String?          // JSON string for additional data
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  
+  // Relations
+  devices         DeviceFeature[]
+  
+  @@index([category])
+  @@index([isActive])
+}
+
+// ===========================================
+// DeviceFeature - Junction table for device-feature relationships
+// ===========================================
+model DeviceFeature {
+  id              Int              @id @default(autoincrement())
+  deviceId        Int
+  featureId       Int
+  unlockedAt      DateTime         @default(now())
+  expiresAt       DateTime?        // null = permanent
+  isActive        Boolean          @default(true)
+  
+  // Relations
+  device          Device           @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  feature         Feature          @relation(fields: [featureId], references: [id], onDelete: Cascade)
+  
+  @@unique([deviceId, featureId])
+  @@index([deviceId])
+  @@index([featureId])
+  @@index([isActive])
+}
+
+// ===========================================
+// Transaction - Track all balance operations
+// ===========================================
+model Transaction {
+  id              Int              @id @default(autoincrement())
+  deviceId        Int
+  type            String           // CREDIT, DEBIT, REFUND, ADJUSTMENT
+  amount          Float
+  balanceBefore   Float
+  balanceAfter    Float
+  description     String?
+  reference       String?          // Reference ID for external systems
+  metadata        String?          // JSON string for additional data
+  createdAt       DateTime         @default(now())
+  
+  // Relations
+  device          Device           @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  
+  @@index([deviceId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// ===========================================
+// DeviceSession - Track active sessions
+// ===========================================
+model DeviceSession {
+  id              Int              @id @default(autoincrement())
+  deviceId        Int
+  token           String           @unique
+  userAgent       String?
+  ipAddress       String?
+  expiresAt       DateTime
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  
+  // Relations
+  device          Device           @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  
+  @@index([deviceId])
+  @@index([token])
+  @@index([isActive])
+}
